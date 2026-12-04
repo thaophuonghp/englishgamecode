@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Who Is The MasterChef?</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--tomato:#E8452C;--tomato-d:#B92F1A;--butter:#FFD54A;--basil:#2F8F5B;--basil-d:#1F6B42;--plate:#FFFFFF;--ink:#2B1A14;--sky:#FFF3D6}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+background:
+ linear-gradient(45deg,rgba(232,69,44,.14) 25%,transparent 25%,transparent 75%,rgba(232,69,44,.14) 75%),
+ linear-gradient(45deg,rgba(232,69,44,.14) 25%,transparent 25%,transparent 75%,rgba(232,69,44,.14) 75%),#FFF8E8;
+background-size:56px 56px;background-position:0 0,28px 28px;padding:16px}
+h1,h2,h3,.btn{font-family:'Baloo 2','Nunito',system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto}
+.card{background:var(--plate);border:4px solid var(--ink);border-radius:28px;padding:24px;box-shadow:8px 8px 0 var(--ink)}
+.hero{text-align:center}
+.logo{font-size:84px;line-height:1;margin-bottom:4px}
+h1{font-size:clamp(34px,8vw,56px);line-height:1;margin:6px 0 8px;color:var(--tomato);text-shadow:3px 3px 0 var(--butter)}
+.sub{font-weight:800;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 18px}
+.chip{background:var(--butter);border:2px solid var(--ink);border-radius:999px;padding:3px 11px;font-weight:800;font-size:14px}
+input[type=text],input[type=password],textarea{width:100%;font:inherit;font-weight:800;font-size:18px;padding:12px 16px;border:3px solid var(--ink);border-radius:16px;background:var(--sky);color:var(--ink)}
+textarea{font-size:14px;min-height:80px}
+input:focus,textarea:focus,.btn:focus-visible,.opt:focus-visible{outline:4px solid var(--basil);outline-offset:2px}
+.btn{cursor:pointer;border:3px solid var(--ink);border-radius:18px;padding:11px 22px;font-size:20px;font-weight:800;color:#fff;background:var(--tomato);box-shadow:0 5px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.green{background:var(--basil)}.btn.yellow{background:var(--butter);color:var(--ink)}.btn.small{font-size:15px;padding:7px 14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.hidden{display:none!important}
+.err{color:var(--tomato-d);font-weight:800;min-height:22px;margin:6px 0 0}
+.soundbtn{position:fixed;top:12px;right:12px;z-index:10;width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:var(--butter);font-size:22px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+.soundbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.soundbtn:focus-visible{outline:4px solid var(--basil);outline-offset:2px}
+/* Quiz */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.who{font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score{background:var(--butter);border:3px solid var(--ink);border-radius:14px;padding:4px 12px;font-family:'Baloo 2',sans-serif;font-weight:800}
+.bar{height:20px;border:3px solid var(--ink);border-radius:999px;background:var(--sky);overflow:hidden;margin-bottom:16px}
+.fill{height:100%;width:0;background:repeating-linear-gradient(45deg,var(--basil),var(--basil) 10px,#3FAE73 10px,#3FAE73 20px);transition:width .4s}
+.qno{font-weight:800;color:var(--tomato-d)}
+.q{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(22px,5vw,30px);line-height:1.2;margin:4px 0 16px}
+.q em{font-style:normal;background:var(--butter);border-radius:8px;padding:0 8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.opts{grid-template-columns:1fr}}
+.opt{cursor:pointer;text-align:left;font:inherit;font-weight:800;font-size:19px;padding:14px 16px;border:3px solid var(--ink);border-radius:18px;background:var(--sky);color:var(--ink);box-shadow:0 4px 0 var(--ink);transition:transform .1s}
+.opt:hover:not(:disabled){transform:translateY(-2px)}
+.opt.right{background:#B8F0CF;border-color:var(--basil-d)}
+.opt.wrong{background:#FFC9C0;border-color:var(--tomato-d);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:16px;padding:12px 16px;border-radius:16px;border:3px dashed var(--ink);font-weight:800}
+.fb.ok{background:#E6FAEE}.fb.no{background:#FFE9E5}
+.pic{display:flex;align-items:center;justify-content:center;min-height:130px;margin:0 0 12px;background:var(--sky);border:3px dashed var(--ink);border-radius:20px;padding:8px;overflow:hidden}
+.pic .em{font-size:72px;line-height:1.1;display:inline-block}
+.pic img{max-width:100%;max-height:170px;border-radius:12px}
+.pic svg{max-width:100%;height:auto}
+.m-bounce{animation:bnc 1s ease-in-out infinite}.m-shake{animation:shk 0.8s ease-in-out infinite}.m-spin{animation:spn 2.4s linear infinite}.m-float{animation:flt 2.2s ease-in-out infinite}
+@keyframes bnc{50%{transform:translateY(-14px) scale(1.06)}}
+@keyframes shk{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes spn{to{transform:rotate(360deg)}}
+@keyframes flt{50%{transform:translateY(-8px) rotate(2deg)}}
+/* Result */
+.medal{font-size:90px;text-align:center;animation:pop .6s}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.big{font-family:'Baloo 2',sans-serif;font-size:64px;font-weight:800;color:var(--tomato);text-align:center;line-height:1}
+.center{text-align:center}
+.code{word-break:break-all;background:var(--sky);border:3px dashed var(--ink);border-radius:14px;padding:10px;font-family:monospace;font-size:13px;margin:8px 0}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:9px 8px;text-align:left;border-bottom:2px solid #E7D7B8}
+th{background:var(--butter);border-bottom:3px solid var(--ink);font-family:'Baloo 2',sans-serif}
+tr.me td{background:#FFF1B8;font-weight:800}
+.tablebox{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button id="btnSound" class="soundbtn" type="button" aria-label="Bật hoặc tắt âm thanh" title="Bật / tắt âm thanh">🔊</button>
+<div class="wrap">
+
+<!-- MÀN HÌNH 1: BẮT ĐẦU -->
+<section id="s-start" class="card hero">
+  <div class="logo">👨‍🍳🍳</div>
+  <h1>Who Is The MasterChef?</h1>
+  <p class="sub">Tiếng Anh 7 Global Success · Unit 5: Food &amp; Drink</p>
+  <div class="chips">
+    <span class="chip">Taste</span><span class="chip">Break</span><span class="chip">Fry</span><span class="chip">Peel</span><span class="chip">Chop</span><span class="chip">Cut</span><span class="chip">Bake</span><span class="chip">Boil</span><span class="chip">Toast</span><span class="chip">Wash</span><span class="chip">Mix</span><span class="chip">Cook</span><span class="chip">Pour</span><span class="chip">Spread</span>
+  </div>
+  <label for="name" class="sub">Nhập họ và tên của bạn (và lớp):</label>
+  <input id="name" type="text" maxlength="40" placeholder="Ví dụ: Nguyễn An - 7A" autocomplete="off">
+  <p id="nameErr" class="err"></p>
+  <p>25 câu hỏi · mỗi câu đúng được 4 điểm · tối đa 100 điểm</p>
+  <div class="row">
+    <button class="btn" id="btnStart">🔥 Vào bếp thôi!</button>
+    <button class="btn yellow" id="btnBoard">🏆 Bảng xếp hạng</button>
+  </div>
+  <div class="row"><button class="btn small green" id="btnTeacher">🔑 Dành cho giáo viên</button></div>
+</section>
+
+<!-- MÀN HÌNH 2: CÂU HỎI -->
+<section id="s-quiz" class="card hidden">
+  <div class="top"><div class="who" id="who"></div><div class="score">⭐ <span id="sc">0</span></div></div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div class="qno" id="qno"></div>
+  <div class="pic"><div id="pic"></div></div>
+  <div class="q" id="q"></div>
+  <div class="opts" id="opts"></div>
+  <div id="fb" class="fb hidden"></div>
+  <div class="row"><button class="btn green hidden" id="btnNext">Món tiếp theo ➜</button></div>
+</section>
+
+<!-- MÀN HÌNH 3: KẾT QUẢ -->
+<section id="s-result" class="card hidden">
+  <div class="medal" id="medal"></div>
+  <h2 class="center" id="title"></h2>
+  <div class="big"><span id="final">0</span>/100</div>
+  <p class="center" id="detail"></p>
+  <p class="center"><b>Mã kết quả gửi cho giáo viên:</b></p>
+  <div class="code" id="code"></div>
+  <div class="row">
+    <button class="btn small yellow" id="btnCopy">📋 Sao chép mã</button>
+    <button class="btn small" id="btnBoard2">🏆 Bảng xếp hạng</button>
+    <button class="btn small green" id="btnAgain">🏠 Về trang đầu</button>
+  </div>
+  <p class="center" id="copyMsg"></p>
+</section>
+
+<!-- BẢNG XẾP HẠNG -->
+<section id="s-board" class="card hidden">
+  <h2 class="center">🏆 Bảng xếp hạng MasterChef</h2>
+  <p class="center" id="boardNote"></p>
+  <div class="tablebox"><table><thead><tr><th>#</th><th>Tên</th><th>Điểm</th><th>Đúng</th><th>Thời gian</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <div class="row"><button class="btn small green" id="btnBack">⬅ Quay lại</button></div>
+</section>
+
+<!-- GIÁO VIÊN -->
+<section id="s-teacher" class="card hidden">
+  <h2 class="center">🔑 Khu vực giáo viên</h2>
+  <div id="lock">
+    <label for="pin" class="sub">Nhập mật khẩu:</label>
+    <input id="pin" type="password" placeholder="Mật khẩu giáo viên">
+    <p id="pinErr" class="err"></p>
+    <div class="row"><button class="btn" id="btnPin">Mở khóa</button><button class="btn small yellow" id="btnBack2">⬅ Quay lại</button></div>
+  </div>
+  <div id="panel" class="hidden">
+    <p><b>Bước 1:</b> Dán các mã kết quả học sinh gửi (mỗi dòng một mã) rồi bấm Nhập kết quả.</p>
+    <textarea id="paste" placeholder="Dán mã kết quả ở đây..."></textarea>
+    <div class="row"><button class="btn small" id="btnImport">📥 Nhập kết quả</button><button class="btn small yellow" id="btnCsv">⬇ Tải file CSV</button><button class="btn small green" id="btnClear">🗑 Xóa dữ liệu</button><button class="btn small" id="btnUnlock">🔓 Mở khóa lượt chơi trên máy này</button></div>
+    <p id="tMsg" class="center"></p>
+    <textarea id="csvOut" class="hidden" readonly placeholder="Bảng điểm dạng CSV"></textarea>
+    <p><b>Bảng điểm cả lớp:</b></p>
+    <div class="tablebox"><table><thead><tr><th>#</th><th>Tên</th><th>Điểm</th><th>Đúng</th><th>Thời gian</th><th>Ngày giờ</th></tr></thead><tbody id="tbody2"></tbody></table></div>
+    <div class="row"><button class="btn small yellow" id="btnBack3">⬅ Quay lại</button></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ===== CÀI ĐẶT ===== */
+var TEACHER_PIN = "2801";      // Giáo viên đổi mật khẩu tại đây
+var POINTS = 4;                // Điểm mỗi câu
+var KEY = "masterchef_results_v1";
+var ONE_ATTEMPT = true;        // true = mỗi thiết bị chỉ chơi 1 lần · đổi thành false để cho chơi nhiều lần
+var LOCK_KEY = "masterchef_played_v1";
+
+
+/* ===== HÌNH MINH HỌA (SVG tự vẽ, không cần tải ảnh ngoài) ===== */
+var SVG = {
+ tofu:'<svg viewBox="0 0 140 100" width="190"><ellipse cx="70" cy="86" rx="62" ry="9" fill="#2B1A14" opacity=".15"/><g stroke="#2B1A14" stroke-width="3" stroke-linejoin="round"><path d="M20 52l26-12 28 8-26 14z" fill="#fff"/><path d="M20 52v22l28 10V62z" fill="#F3E3C0"/><path d="M48 62l26-14v22L48 84z" fill="#E8D3A6"/><path d="M72 36l26-10 26 8-24 12z" fill="#fff"/><path d="M74 46l26-12v22L74 68z" fill="#F3E3C0" transform="translate(0,-4)"/><path d="M100 30l24 6v20l-24-6z" fill="#E8D3A6" transform="translate(0,6)"/></g></svg>',
+ fishsauce:'<svg viewBox="0 0 120 120" width="150"><g stroke="#2B1A14" stroke-width="3" stroke-linejoin="round"><rect x="50" y="8" width="20" height="14" rx="3" fill="#E8452C"/><path d="M52 22h16v14c14 8 20 18 20 34v34a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8V70c0-16 6-26 20-34z" fill="#B5651D"/><rect x="38" y="64" width="44" height="34" rx="5" fill="#FFF3D6"/></g><path d="M48 82q6-10 12 0t12 0" stroke="#E8452C" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="76" cy="80" r="3" fill="#2B1A14"/></svg>',
+ carton:'<svg viewBox="0 0 120 130" width="140"><g stroke="#2B1A14" stroke-width="3" stroke-linejoin="round"><path d="M34 40l26-24 26 24z" fill="#4A90D9"/><rect x="34" y="40" width="52" height="76" rx="3" fill="#fff"/><rect x="34" y="40" width="52" height="14" fill="#4A90D9"/></g><circle cx="60" cy="86" r="14" fill="#BFE0FF" stroke="#2B1A14" stroke-width="3"/><text x="60" y="92" font-size="16" text-anchor="middle" font-weight="800" fill="#2B1A14">MILK</text></svg>',
+ springroll:'<svg viewBox="0 0 160 100" width="200"><ellipse cx="80" cy="88" rx="70" ry="8" fill="#2B1A14" opacity=".15"/><g stroke="#2B1A14" stroke-width="3"><rect x="12" y="52" width="64" height="20" rx="10" fill="#F2A33A" transform="rotate(-8 44 62)"/><rect x="60" y="36" width="64" height="20" rx="10" fill="#F2A33A" transform="rotate(6 92 46)"/><rect x="40" y="18" width="64" height="20" rx="10" fill="#E08A1E" transform="rotate(-4 72 28)"/><rect x="82" y="62" width="64" height="20" rx="10" fill="#E08A1E" transform="rotate(10 114 72)"/></g><path d="M130 20q8-10 16 0-8 10-16 0z" fill="#2F8F5B" stroke="#2B1A14" stroke-width="2"/></svg>',
+ omelette:'<svg viewBox="0 0 150 100" width="200"><g stroke="#2B1A14" stroke-width="3"><ellipse cx="75" cy="60" rx="66" ry="30" fill="#fff"/><path d="M26 62q8-34 49-34t49 34q-49 18-98 0z" fill="#FFD54A"/></g><path d="M50 48q10-8 20-2M82 44q10-6 20 2" stroke="#E8A800" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="62" cy="58" r="3" fill="#2F8F5B"/><circle cx="92" cy="56" r="3" fill="#E8452C"/></svg>'
+};
+
+/* ===== 25 CÂU HỎI =====  q: câu hỏi (dùng [__] cho chỗ trống), o: đáp án, a: vị trí đáp án đúng (0-3), e: giải thích */
+var Q = [
+ /* --- 14 CÂU COOKING VERBS --- v: hình (emoji, SVG, hoặc link ảnh/GIF https://...) · m: hiệu ứng (bounce, shake, spin, float) */
+ {v:"🥚➜🍳",m:"bounce",q:"You must [__] an egg before you fry it.",o:["break","boil","peel","taste"],a:0,e:"Break = đập (trứng). Ta đập trứng trước khi chiên."},
+ {v:"🥔🥕",m:"shake",q:"Please [__] the potatoes with a peeler before cooking.",o:["pour","peel","spread","toast"],a:1,e:"Peel = gọt vỏ."},
+ {v:"🔪🧅",m:"bounce",q:"[__] the onions into small pieces with a knife.",o:["Chop","Wash","Bake","Mix"],a:0,e:"Chop = chặt, băm, thái nhỏ."},
+ {v:"🍲♨️",m:"float",q:"Water [__] at 100°C.",o:["fries","bakes","boils","toasts"],a:2,e:"Boil = đun sôi, luộc. Nước sôi ở 100°C."},
+ {v:"🍰♨️",m:"float",q:"My mother [__] a delicious cake in the oven every Sunday.",o:["bakes","boils","pours","peels"],a:0,e:"Bake = nướng (bánh) trong lò."},
+ {v:"😋🥄",m:"bounce",q:"[__] the soup first. It may need more salt.",o:["Spread","Taste","Break","Chop"],a:1,e:"Taste = nếm thử."},
+ {v:"🧼🙌",m:"shake",q:"[__] your hands with soap before you cook.",o:["Fry","Toast","Wash","Cut"],a:2,e:"Wash = rửa."},
+ {v:"🥣🥄",m:"spin",q:"[__] the flour, eggs and sugar in a big bowl.",o:["Mix","Boil","Taste","Peel"],a:0,e:"Mix = trộn."},
+ {v:"🍞✨",m:"bounce",q:"I like to [__] my bread until it is brown and crispy.",o:["pour","bake","toast","wash"],a:2,e:"Toast = nướng (bánh mì) cho vàng giòn."},
+ {v:"🥛💧",m:"shake",q:"[__] some milk into the glass, please.",o:["Pour","Chop","Fry","Spread"],a:0,e:"Pour = rót, đổ (chất lỏng)."},
+ {v:"🧈🍞",m:"bounce",q:"[__] butter on the bread with a knife.",o:["Boil","Spread","Peel","Taste"],a:1,e:"Spread = phết, trải (bơ, mứt)."},
+ {v:"🍳🔥",m:"shake",q:"We [__] fish in hot oil in a pan.",o:["boil","wash","fry","mix"],a:2,e:"Fry = rán, chiên."},
+ {v:"🔪🍰",m:"bounce",q:"Dad is going to [__] the cake into eight slices.",o:["cut","toast","pour","bake"],a:0,e:"Cut = cắt."},
+ {v:"👩‍🍳🍲",m:"float",q:"My brother can [__] dinner for the whole family.",o:["spread","cook","pour","break"],a:1,e:"Cook = nấu ăn."},
+ /* --- 11 CÂU UNIT 5 --- */
+ {v:SVG.springroll,m:"float",q:"How [__] spring rolls are there on the plate?",o:["much","many","any","a"],a:1,e:"Spring rolls là danh từ đếm được số nhiều → dùng How many."},
+ {v:SVG.tofu,m:"float",q:"We don't have [__] tofu for the soup.",o:["any","some","a","many"],a:0,e:"Câu phủ định + danh từ không đếm được (tofu) → dùng any."},
+ {v:SVG.fishsauce,m:"float",q:"How [__] fish sauce do you put in this dish?",o:["many","much","a","an"],a:1,e:"Fish sauce là danh từ không đếm được → dùng How much."},
+ {v:SVG.omelette,m:"float",q:"I have [__] omelette for breakfast every morning.",o:["a","some","an","any"],a:2,e:"Omelette bắt đầu bằng nguyên âm /ɒ/ → dùng an."},
+ {v:"🥧🍎",m:"bounce",q:"Would you like [__] apple pie?",o:["some","any","a","many"],a:0,e:"Lời mời / đề nghị dùng some (apple pie ở đây là món ăn nói chung)."},
+ {v:SVG.carton,m:"float",q:"I'd like [__] carton of milk, please.",o:["a","an","any","many"],a:0,e:"Carton bắt đầu bằng phụ âm /k/ → dùng a."},
+ {v:SVG.tofu,m:"bounce",q:"What is this food? It is white and soft, made from soya beans.",o:["fish sauce","omelette","tofu","apple pie"],a:2,e:"Tofu = đậu phụ, làm từ đậu nành."},
+ {v:SVG.omelette,m:"bounce",q:"An omelette is made mainly from ______.",o:["tofu","eggs","fish sauce","apples"],a:1,e:"Omelette = món trứng chiên, làm chủ yếu từ trứng."},
+ {v:SVG.fishsauce,m:"shake",q:"Which food is a salty brown liquid made from fish?",o:["fish sauce","tofu","spring roll","apple pie"],a:0,e:"Fish sauce = nước mắm."},
+ {v:"🍊🧃",m:"bounce",q:"I'd like [__] orange juice, please.",o:["many","a","some","an"],a:2,e:"Orange juice không đếm được; lời xin/đề nghị lịch sự dùng some."},
+ {v:SVG.carton,m:"bounce",q:"Which phrase is correct?",o:["a carton milk","a carton of milk","an carton of milk","a cartons of milk"],a:1,e:"a carton of milk = một hộp sữa. Cấu trúc: a + carton + of + danh từ."}
+];
+
+/* ===== TIỆN ÍCH ===== */
+var $ = function(id){return document.getElementById(id);};
+var screens = ["s-start","s-quiz","s-result","s-board","s-teacher"];
+var prevScreen = "s-start";
+function show(id){ screens.forEach(function(s){ $(s).classList.toggle("hidden", s!==id); }); window.scrollTo(0,0); }
+function esc(t){ return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function fmt(s){ return Math.floor(s/60)+"p "+("0"+(s%60)).slice(-2)+"s"; }
+var memory = [];  // dự phòng nếu trình duyệt chặn lưu trữ
+function load(){ try{ var r = localStorage.getItem(KEY); return r? JSON.parse(r) : memory; }catch(e){ return memory; } }
+function save(list){ memory = list; try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch(e){} }
+function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=arr[i];arr[i]=arr[j];arr[j]=t; } return arr; }
+function sortList(l){ return l.slice().sort(function(a,b){ return b.score-a.score || a.time-b.time; }); }
+
+
+/* ===== ÂM THANH (tự tạo bằng Web Audio, không cần file nhạc) ===== */
+var AC=null, soundOn=true, bgTimer=null, bgStep=0;
+var BG_VOL=0.035, SFX_VOL=0.16;   // Chỉnh to/nhỏ tại đây (nhạc nền nhỏ, hiệu ứng vừa)
+function initAudio(){
+  try{
+    if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); }
+    if(AC&&AC.state==="suspended") AC.resume();
+  }catch(e){ AC=null; }
+}
+function tone(f,t,d,type,v){
+  if(!AC||!soundOn) return;
+  try{
+    var o=AC.createOscillator(), g=AC.createGain(), st=AC.currentTime+t;
+    o.type=type||"sine"; o.frequency.setValueAtTime(f,st);
+    g.gain.setValueAtTime(0.0001,st);
+    g.gain.exponentialRampToValueAtTime(v||SFX_VOL,st+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,st+d);
+    o.connect(g); g.connect(AC.destination); o.start(st); o.stop(st+d+0.05);
+  }catch(e){}
+}
+var N={C4:261.6,D4:293.7,E4:329.6,G4:392,A4:440,C5:523.3,D5:587.3,E5:659.3,G5:784,A5:880,C6:1046.5,F4:349.2,G3:196,C3:130.8};
+function sfxClick(){ tone(660,0,0.07,"triangle",0.07); }
+function sfxCorrect(){   // nhạc hiệu "ting-ting-ting" vui tươi đi lên
+  tone(N.C5,0,0.14,"triangle"); tone(N.E5,0.11,0.14,"triangle"); tone(N.G5,0.22,0.14,"triangle"); tone(N.C6,0.33,0.4,"triangle",0.2);
+  tone(N.C6*1.5,0.33,0.4,"sine",0.05);
+}
+function sfxWrong(){     // nhạc hiệu "buồn buồn" đi xuống, nhẹ nhàng
+  tone(330,0,0.22,"sawtooth",0.07); tone(262,0.2,0.22,"sawtooth",0.07); tone(196,0.4,0.5,"sawtooth",0.08);
+}
+function sfxWin(){       // kèn chúc mừng khi điểm cao
+  var m=[N.C5,N.E5,N.G5,N.C6,N.G5,N.C6]; m.forEach(function(f,i){ tone(f,i*0.14,0.2,"square",0.07); tone(f,i*0.14,0.3,"triangle",0.14); });
+  tone(N.C6,0.9,0.7,"triangle",0.2); tone(N.E5,0.9,0.7,"triangle",0.12);
+}
+function sfxTryAgain(){  // giai điệu khích lệ khi điểm thấp
+  [N.G4,N.A4,N.C5,N.A4,N.C5].forEach(function(f,i){ tone(f,i*0.18,0.25,"triangle",0.12); });
+}
+var BG_MEL=[N.C5,N.E5,N.G5,N.E5, N.A4,N.C5,N.E5,N.C5, N.D5,N.G5,N.A5,N.G5, N.E5,N.D5,N.C5,0];
+function bgBeat(){
+  if(!AC||!soundOn) return;
+  var f=BG_MEL[bgStep%BG_MEL.length];
+  if(f) tone(f,0,0.22,"triangle",BG_VOL);
+  if(bgStep%4===0) tone([N.C3,N.C3,N.G3,N.G3][Math.floor(bgStep/4)%4]||N.C3,0,0.5,"sine",BG_VOL*1.4);
+  bgStep++;
+}
+function startBg(){ stopBg(); bgStep=0; bgTimer=setInterval(bgBeat,300); }
+function stopBg(){ if(bgTimer){ clearInterval(bgTimer); bgTimer=null; } }
+function toggleSound(){
+  soundOn=!soundOn; $("btnSound").textContent=soundOn?"🔊":"🔇";
+  if(soundOn){ initAudio(); sfxClick(); }
+}
+document.addEventListener("visibilitychange",function(){ if(AC){ if(document.hidden) AC.suspend(); else if(bgTimer||soundOn) AC.resume(); } });
+document.addEventListener("click",function(e){ if(e.target.closest&&e.target.closest(".btn")){ initAudio(); sfxClick(); } });
+
+/* ===== TRẠNG THÁI GAME ===== */
+var player="", idx=0, score=0, correct=0, answered=false, t0=0, order=[], lastEntry=null;
+
+var lockMem=null;
+function getLock(){ try{ var r=localStorage.getItem(LOCK_KEY); return r?JSON.parse(r):lockMem; }catch(e){ return lockMem; } }
+function setLock(o){ lockMem=o; try{ localStorage.setItem(LOCK_KEY,JSON.stringify(o)); }catch(e){} }
+function clearLock(){ lockMem=null; try{ localStorage.removeItem(LOCK_KEY); }catch(e){} }
+
+function startGame(){
+  var n = $("name").value.trim();
+  if(n.length<2){ $("nameErr").textContent = "Bạn hãy nhập họ tên (ít nhất 2 ký tự) nhé!"; return; }
+  if(ONE_ATTEMPT){
+    var L=getLock();
+    if(L){
+      $("nameErr").textContent="Thiết bị này đã dùng lượt chơi ("+L.name+(L.score!=null?" – "+L.score+" điểm":" – chưa hoàn thành")+"). Mỗi bạn chỉ được chơi 1 lần. Cần chơi lại, hãy nhờ thầy/cô mở khóa nhé!";
+      return;
+    }
+    setLock({name:n,score:null});
+  }
+  $("nameErr").textContent="";
+  player=n; idx=0; score=0; correct=0; t0=Date.now();
+  order = shuffle(Q.map(function(_,i){return i;}));
+  $("who").textContent = "👨‍🍳 Bếp trưởng " + player;
+  initAudio(); startBg();
+  show("s-quiz"); renderQ();
+}
+
+function renderQ(){
+  answered=false;
+  var item = Q[order[idx]];
+  $("sc").textContent = score;
+  $("qno").textContent = "Món " + (idx+1) + " / " + Q.length;
+  $("fill").style.width = (idx/Q.length*100)+"%";
+  var pv=$("pic"), v=item.v||"🍽";
+  if(/^https?:/.test(v)) pv.innerHTML='<img alt="" src="'+v+'">';
+  else if(v.indexOf("<svg")===0) pv.innerHTML=v;
+  else pv.innerHTML='<span class="em">'+esc(v)+'</span>';
+  pv.className="m-"+(item.m||"bounce"); pv.style.display="inline-block";
+  $("q").innerHTML = esc(item.q).replace("[__]","<em>_____</em>");
+  var right = item.o[item.a];
+  var opts = shuffle(item.o.slice());
+  var box = $("opts"); box.innerHTML="";
+  opts.forEach(function(text,i){
+    var b=document.createElement("button");
+    b.className="opt"; b.type="button";
+    b.textContent = ["A. ","B. ","C. ","D. "][i] + text;
+    b.onclick=function(){ choose(b,text===right,item,box); };
+    box.appendChild(b);
+  });
+  $("fb").classList.add("hidden"); $("btnNext").classList.add("hidden");
+}
+
+function choose(btn,isRight,item,box){
+  if(answered) return; answered=true;
+  var right = item.o[item.a];
+  Array.prototype.forEach.call(box.children,function(b){
+    b.disabled=true;
+    if(b.textContent.slice(3)===right) b.classList.add("right");
+  });
+  if(isRight){ score+=POINTS; correct++; $("sc").textContent=score; sfxCorrect(); }
+  else { btn.classList.add("wrong"); sfxWrong(); }
+  var fb=$("fb");
+  fb.className="fb "+(isRight?"ok":"no");
+  fb.textContent=(isRight?"🎉 Chính xác! ":"😅 Chưa đúng. Đáp án: "+right+". ")+item.e;
+  $("btnNext").textContent = idx===Q.length-1 ? "🍽 Xem kết quả" : "Món tiếp theo ➜";
+  $("btnNext").classList.remove("hidden");
+  $("btnNext").focus();
+}
+
+function next(){
+  idx++;
+  if(idx>=Q.length) finish(); else renderQ();
+}
+
+function makeCode(e){
+  var raw = [e.name.replace(/\|/g,"/"),e.score,e.correct,e.time,e.date].join("|");
+  try{ return btoa(unescape(encodeURIComponent(raw))); }catch(x){ return raw; }
+}
+function parseCode(c){
+  try{
+    var raw = decodeURIComponent(escape(atob(c.trim())));
+    var p = raw.split("|");
+    if(p.length<5||isNaN(+p[1])) return null;
+    return {name:p[0],score:+p[1],correct:+p[2],time:+p[3],date:p[4]};
+  }catch(e){ return null; }
+}
+
+function finish(){
+  var secs = Math.round((Date.now()-t0)/1000);
+  var d = new Date();
+  var stamp = d.toLocaleDateString("vi-VN")+" "+d.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
+  if(ONE_ATTEMPT) setLock({name:player,score:score});
+  lastEntry = {name:player,score:score,correct:correct,time:secs,date:stamp};
+  var list = load(); list.push(lastEntry); save(list);
+  var medal,title;
+  if(score>=90){medal="🏆";title="MasterChef thực thụ!";}
+  else if(score>=70){medal="🥇";title="Đầu bếp tài năng!";}
+  else if(score>=50){medal="🥈";title="Đầu bếp tập sự khá lắm!";}
+  else {medal="🥉";title="Cần vào bếp luyện thêm nhé!";}
+  $("medal").textContent=medal; $("title").textContent=title+" "+player;
+  $("final").textContent=score;
+  $("detail").textContent="Đúng "+correct+"/"+Q.length+" câu · Thời gian "+fmt(secs);
+  $("code").textContent=makeCode(lastEntry);
+  $("copyMsg").textContent="";
+  stopBg();
+  setTimeout(function(){ if(score>=60) sfxWin(); else sfxTryAgain(); },250);
+  show("s-result");
+}
+
+function copyCode(){
+  var t=$("code").textContent;
+  function ok(){ $("copyMsg").textContent="✅ Đã sao chép! Hãy gửi mã này cho giáo viên."; }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok,function(){ $("copyMsg").textContent="Hãy nhấn giữ vào mã để sao chép thủ công."; }); }
+  else $("copyMsg").textContent="Hãy nhấn giữ vào mã để sao chép thủ công.";
+}
+
+function rows(list,withDate,meName){
+  var s=sortList(list), medals=["🥇","🥈","🥉"];
+  if(!s.length) return '<tr><td colspan="'+(withDate?6:5)+'">Chưa có kết quả nào.</td></tr>';
+  return s.map(function(r,i){
+    return '<tr'+(meName&&r===lastEntry?' class="me"':'')+'><td>'+(medals[i]||i+1)+'</td><td>'+esc(r.name)+'</td><td>'+r.score+'</td><td>'+r.correct+'/25</td><td>'+fmt(r.time)+'</td>'+(withDate?'<td>'+esc(r.date)+'</td>':'')+'</tr>';
+  }).join("");
+}
+
+function openBoard(from){
+  prevScreen=from;
+  $("tbody").innerHTML=rows(load(),false,true);
+  $("boardNote").textContent="Xếp theo điểm cao nhất, nếu bằng điểm thì ai nhanh hơn xếp trên. (Hiển thị kết quả trên thiết bị này)";
+  show("s-board");
+}
+
+function openTeacher(){ $("pin").value=""; $("pinErr").textContent=""; $("lock").classList.remove("hidden"); $("panel").classList.add("hidden"); show("s-teacher"); }
+function unlock(){
+  if($("pin").value===TEACHER_PIN){ $("lock").classList.add("hidden"); $("panel").classList.remove("hidden"); refreshT(); }
+  else $("pinErr").textContent="Mật khẩu chưa đúng, thử lại nhé.";
+}
+function refreshT(){ $("tbody2").innerHTML=rows(load(),true,false); }
+function importCodes(){
+  var lines=$("paste").value.split(/\s+/).filter(Boolean), list=load(), added=0, bad=0;
+  lines.forEach(function(c){
+    var r=parseCode(c);
+    if(!r){bad++;return;}
+    var dup=list.some(function(x){return x.name===r.name&&x.score===r.score&&x.time===r.time&&x.date===r.date;});
+    if(!dup){list.push(r);added++;}
+  });
+  save(list); refreshT(); $("paste").value="";
+  $("tMsg").textContent="Đã thêm "+added+" kết quả"+(bad?" · "+bad+" mã không hợp lệ":"")+".";
+}
+function csv(){
+  var s=sortList(load());
+  var out="\uFEFFHạng,Tên,Điểm,Số câu đúng,Thời gian (giây),Ngày giờ\n";
+  s.forEach(function(r,i){ out+=[i+1,'"'+r.name.replace(/"/g,'""')+'"',r.score,r.correct,r.time,'"'+r.date+'"'].join(",")+"\n"; });
+  $("csvOut").value=out; $("csvOut").classList.remove("hidden");
+  $("tMsg").textContent="Nếu file không tự tải, hãy sao chép nội dung CSV bên dưới và dán vào Excel/Google Sheets.";
+  var a=document.createElement("a");
+  a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(out);
+  a.download="bang-diem-masterchef.csv";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function clearAll(){
+  if($("btnClear").dataset.sure!=="1"){ $("btnClear").dataset.sure="1"; $("btnClear").textContent="⚠ Bấm lần nữa để xóa"; return; }
+  save([]); refreshT(); $("btnClear").dataset.sure=""; $("btnClear").textContent="🗑 Xóa dữ liệu"; $("tMsg").textContent="Đã xóa toàn bộ dữ liệu.";
+}
+
+/* ===== GẮN SỰ KIỆN ===== */
+$("btnSound").onclick=toggleSound;
+$("btnStart").onclick=startGame;
+$("name").onkeydown=function(e){ if(e.key==="Enter") startGame(); };
+$("btnNext").onclick=next;
+$("btnBoard").onclick=function(){openBoard("s-start");};
+$("btnBoard2").onclick=function(){openBoard("s-result");};
+$("btnBack").onclick=function(){show(prevScreen);};
+$("btnAgain").onclick=function(){ show("s-start"); };
+$("btnCopy").onclick=copyCode;
+$("btnTeacher").onclick=openTeacher;
+$("btnPin").onclick=unlock;
+$("pin").onkeydown=function(e){ if(e.key==="Enter") unlock(); };
+$("btnBack2").onclick=function(){show("s-start");};
+$("btnBack3").onclick=function(){show("s-start");};
+$("btnImport").onclick=importCodes;
+$("btnCsv").onclick=csv;
+$("btnClear").onclick=clearAll;
+$("btnUnlock").onclick=function(){ clearLock(); $("tMsg").textContent="Đã mở khóa: thiết bị này có thể chơi thêm 1 lượt."; };
+</script>
+</body>
+</html>
